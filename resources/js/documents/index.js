@@ -56,6 +56,13 @@ $(function () {
     $modal.on('hide.bs.modal', function (event) {
         if (isDeleting) {
             event.preventDefault();
+            return;
+        }
+
+        // Clear modal focus before Bootstrap sets aria-hidden.
+        const focusedElement = document.activeElement;
+        if (modalElement.contains(focusedElement)) {
+            focusedElement.blur();
         }
     });
 
