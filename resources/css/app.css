@@ -1,11 +1,75 @@
-@import 'tailwindcss';
+@import 'bootstrap/dist/css/bootstrap.min.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+body {
+    min-height: 100vh;
+    background-color: #f5f7fa;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+.navbar-brand {
+    font-weight: 600;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+.upload-zone {
+    padding: 48px 24px;
+    border: 2px dashed #ced4da;
+    border-radius: 12px;
+    background-color: #f8f9fa;
+    text-align: center;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.upload-zone:hover,
+.upload-zone.is-dragover {
+    border-color: #0d6efd;
+    background-color: #eef5ff;
+}
+
+.upload-zone.is-disabled {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+#file-name {
+    overflow-wrap: anywhere;
+}
+
+#document-file:focus-visible + label {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 3px;
+}
+
+.progress {
+    height: 10px;
+    border-radius: 8px;
+}
+
+.btn {
+    font-weight: 500;
+}
+
+.table th {
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+@media (max-width: 576px) {
+    .upload-zone {
+        padding: 32px 16px;
+    }
+
+    .navbar-brand {
+        font-size: 1rem;
+    }
+
+    .navbar .nav-link {
+        font-size: 0.875rem;
+    }
 }

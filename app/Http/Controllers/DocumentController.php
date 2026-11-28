@@ -6,6 +6,7 @@ use App\Http\Requests\StoreDocumentRequest;
 use App\Models\Document;
 use App\Services\DocumentService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class DocumentController extends Controller
@@ -19,11 +20,16 @@ class DocumentController extends Controller
         return view('documents.create');
     }
 
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
         $documents = Document::query()
             ->latest()
+            ->orderByDesc('id')
             ->paginate(20);
+
+        if ($documents->total() > 0 && $documents->currentPage() > $documents->lastPage()) {
+            return redirect()->route('documents.index', ['page' => $documents->lastPage()]);
+        }
 
         return view('documents.index', [
             'documents' => $documents,
