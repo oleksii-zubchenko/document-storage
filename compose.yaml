@@ -1,0 +1,97 @@
+name: document-storage
+
+x-laravel: &laravel
+  image: document-storage-app
+  pull_policy: never
+  environment:
+    APP_ENV: production
+    APP_DEBUG: 'false'
+    APP_KEY: ${APP_KEY:?Set APP_KEY in .env.docker}
+    APP_URL: ${APP_URL:-http://127.0.0.1:8080}
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: '3306'
+    DB_DATABASE: ${DB_DATABASE:-document_storage}
+    DB_USERNAME: ${DB_USERNAME:-document_storage}
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
+    CACHE_STORE: database
+    SESSION_DRIVER: database
+    RABBITMQ_HOST: rabbitmq
+    RABBITMQ_PORT: '5672'
+    RABBITMQ_USER: ${RABBITMQ_USER:-document_storage}
+    RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env.docker}
+    RABBITMQ_VHOST: ${RABBITMQ_VHOST:-document_storage}
+    RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-document.deleted}
+    NOTIFICATION_EMAIL: ${NOTIFICATION_EMAIL:-admin@example.com}
+
+services:
+  web:
+    <<: *laravel
+    build: .
+    ports:
+      - '127.0.0.1:${APP_PORT:-8080}:80'
+    volumes:
+      - documents:/var/www/html/storage/app/private
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  scheduler:
+    <<: *laravel
+    user: www-data
+    command: ['php', 'artisan', 'schedule:work']
+    volumes:
+      - documents:/var/www/html/storage/app/private
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  migrate:
+    <<: *laravel
+    user: www-data
+    command: ['php', 'artisan', 'migrate', '--force']
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-document_storage}
+      MYSQL_USER: ${DB_USERNAME:-document_storage}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env.docker}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10m
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.2
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-document_storage}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env.docker}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-document_storage}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'check_port_connectivity']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  documents:
+  mysql-data:
+  rabbitmq-data:
