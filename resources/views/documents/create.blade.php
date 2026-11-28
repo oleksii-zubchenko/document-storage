@@ -30,13 +30,17 @@
 
                         <div id="drop-zone" class="upload-zone">
 
-                            <h5 class="fw-semibold">
+                            <h5 class="fw-semibold upload-instructions-pointer">
                                 Drag & drop your document
                             </h5>
 
-                            <p class="text-secondary">
+                            <p class="text-secondary upload-instructions-pointer">
                                 or browse files from your computer
                             </p>
+
+                            <h5 class="fw-semibold upload-instructions-touch">
+                                Choose a document
+                            </h5>
 
                             <input type="file"
                                    id="document-file"

@@ -34,6 +34,20 @@ body {
     pointer-events: none;
 }
 
+.upload-instructions-touch {
+    display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .upload-instructions-pointer {
+        display: none;
+    }
+
+    .upload-instructions-touch {
+        display: block;
+    }
+}
+
 #file-name {
     overflow-wrap: anywhere;
 }

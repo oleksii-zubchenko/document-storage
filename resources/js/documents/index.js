@@ -12,9 +12,22 @@ $(function () {
     const $modal = $(modalElement);
     const $confirmButton = $('#confirm-delete');
     const $alert = $('#documents-alert');
+    const tableContainer = document.getElementById('documents-table-container');
+    const scrollHint = document.getElementById('documents-scroll-hint');
 
     let deleteUrl = null;
+    let deleteTrigger = null;
     let isDeleting = false;
+
+    if (tableContainer && scrollHint) {
+        const updateScrollHint = () => {
+            scrollHint.hidden = tableContainer.scrollWidth <= tableContainer.clientWidth;
+        };
+        const observer = new ResizeObserver(updateScrollHint);
+        observer.observe(tableContainer);
+        observer.observe(tableContainer.querySelector('table'));
+        updateScrollHint();
+    }
 
     function showAlert(type, message) {
         $alert
@@ -29,6 +42,7 @@ $(function () {
         }
 
         deleteUrl = $(this).attr('data-url');
+        deleteTrigger = this;
 
         $('#delete-document-name').text(
             $(this).attr('data-name')
@@ -47,6 +61,12 @@ $(function () {
 
     $modal.on('hidden.bs.modal', function () {
         deleteUrl = null;
+        const trigger = deleteTrigger;
+        deleteTrigger = null;
+
+        if (trigger?.isConnected) {
+            trigger.focus({ preventScroll: true });
+        }
     });
 
     $confirmButton.on('click', function () {

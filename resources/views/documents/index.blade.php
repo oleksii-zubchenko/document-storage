@@ -50,7 +50,11 @@
 
             @else
 
-                <div class="table-responsive">
+                <p id="documents-scroll-hint" class="small text-secondary mb-2" hidden>
+                    Scroll horizontally to see more columns.
+                </p>
+
+                <div id="documents-table-container" class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
 
                         <thead class="table-light">
