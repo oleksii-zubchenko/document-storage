@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Document;
+use App\Models\OutboxMessage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -52,9 +53,9 @@ class DocumentService
         }
     }
 
-    public function delete(Document $document): bool
+    public function delete(Document $document, string $reason = 'manual'): bool
     {
-        return DB::transaction(function () use ($document): bool {
+        return DB::transaction(function () use ($document, $reason): bool {
             $document = Document::query()
                 ->lockForUpdate()
                 ->find($document->id);
@@ -63,14 +64,31 @@ class DocumentService
                 return false;
             }
 
+            $eventId = (string) Str::uuid();
+
+            OutboxMessage::create([
+                'event_id' => $eventId,
+                'event_type' => 'document.deleted',
+                'payload' => [
+                    'event_id' => $eventId,
+                    'event' => 'document.deleted',
+                    'document_id' => $document->id,
+                    'original_name' => $document->original_name,
+                    'reason' => $reason,
+                    'email' => config('rabbitmq.notification_email'),
+                    'deleted_at' => now()->toIso8601String(),
+                ],
+                'available_at' => now(),
+            ]);
+
+            if (! $document->delete()) {
+                throw new RuntimeException('Failed to delete document metadata.');
+            }
+
             $disk = Storage::disk('local');
 
             if (! $disk->delete($document->path)) {
                 throw new RuntimeException('Failed to delete the document.');
-            }
-
-            if (! $document->delete()) {
-                throw new RuntimeException('Failed to delete document metadata.');
             }
 
             return true;
